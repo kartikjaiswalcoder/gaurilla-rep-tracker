@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Preserve imported screens as TanStack file routes and keep the target framework versions pinned, so migration does not change routing or runtime behavior.
+- Route all application notification calls through `src/lib/notifications.tsx` and the shared pointer-driven Notification; Sonner handles only stacking and lifetime, avoiding inconsistent layouts and competing swipe handlers.
+- Use the generated Cloud clients and managed OAuth integration, retaining owner-scoped database policies and the original sharing functions.

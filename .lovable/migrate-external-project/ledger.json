@@ -1,0 +1,100 @@
+[
+  {
+    "capability": "code",
+    "source": "uploaded archive",
+    "outcome": "preserve",
+    "status": "implemented_unverified",
+    "next_action": "Owner sign-in and app-flow check pending"
+  },
+  {
+    "capability": "schema",
+    "source": "four SQL migrations",
+    "outcome": "migrate",
+    "status": "implemented_unverified",
+    "next_action": "Owner sign-in and app-flow check pending"
+  },
+  {
+    "capability": "records",
+    "source": "no export supplied",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Supply per-table CSV or JSON exports"
+  },
+  {
+    "capability": "auth identities",
+    "source": "no user export supplied",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Supply original user IDs and emails"
+  },
+  {
+    "capability": "authorization",
+    "source": "owner RLS policies",
+    "outcome": "preserve",
+    "status": "implemented_unverified",
+    "next_action": "Owner sign-in and app-flow check pending"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "Original logo bytes from source favicon; unused legacy emoji pointer omitted",
+    "outcome": "preserve",
+    "status": "implemented_unverified",
+    "next_action": "Logo registered in current project asset storage; display confirmation pending"
+  },
+  {
+    "capability": "external providers",
+    "source": "managed Google and email authentication",
+    "outcome": "preserve",
+    "status": "implemented_unverified",
+    "next_action": "Owner sign-in and app-flow check pending"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "none detected in application source",
+    "outcome": "preserve",
+    "status": "not_applicable",
+    "next_action": "None"
+  },
+  {
+    "capability": "callbacks",
+    "source": "public /auth and /reset-password",
+    "outcome": "migrate",
+    "status": "implemented_unverified",
+    "next_action": "Owner sign-in and app-flow check pending"
+  },
+  {
+    "capability": "webhooks",
+    "source": "none detected",
+    "outcome": "preserve",
+    "status": "not_applicable",
+    "next_action": "None"
+  },
+  {
+    "capability": "schedules",
+    "source": "local training-day calculation only",
+    "outcome": "preserve",
+    "status": "implemented_unverified",
+    "next_action": "Owner sign-in and app-flow check pending"
+  },
+  {
+    "capability": "secrets",
+    "source": "no external service secret usage detected",
+    "outcome": "preserve",
+    "status": "not_applicable",
+    "next_action": "None"
+  },
+  {
+    "capability": "cutover",
+    "source": "requested gaurilla-rep-tracker.lovable.app",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Select requested address when publishing; availability unconfirmed"
+  },
+  {
+    "capability": "verification",
+    "source": "user forbids browser and test runs",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Automated build diagnostics only; user sign-in and data verification needed"
+  }
+]
