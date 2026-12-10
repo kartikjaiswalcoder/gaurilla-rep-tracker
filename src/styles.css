@@ -203,9 +203,12 @@
 .toaster[data-sonner-toaster] {
   --width: min(22rem, calc(100vw - 2rem));
   width: min(22rem, calc(100vw - 2rem));
+  z-index: 2147483647;
+  pointer-events: none;
 }
 .toaster [data-sonner-toast] {
   width: min(22rem, calc(100vw - 2rem));
+  pointer-events: auto;
   padding: 0;
   border: 0;
   background: transparent;

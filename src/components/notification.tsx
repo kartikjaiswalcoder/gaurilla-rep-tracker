@@ -3,6 +3,9 @@ import { toast as sonnerToast } from "sonner";
 
 type Drag = { pointer: number; x: number; y: number; lastX: number; lastY: number; time: number; vx: number; vy: number; axis: "x" | "y" | null };
 
+const PULL_RESISTANCE = 0.23;
+const MAX_PULL = 64;
+
 export function Notification({ id, title, description, duration = 4000 }: { id: string | number; title: ReactNode; description?: ReactNode; duration?: number }) {
   const element = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -57,7 +60,7 @@ export function Notification({ id, title, description, duration = 4000 }: { id: 
       move(matrix.m41, matrix.m42);
     }
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { pointer: event.pointerId, x: event.clientX - offset.current.x, y: event.clientY - offset.current.y / (offset.current.y > 0 ? 0.23 : 1), lastX: event.clientX, lastY: event.clientY, time: event.timeStamp, vx: 0, vy: 0, axis: offset.current.x !== 0 ? "x" : offset.current.y !== 0 ? "y" : null };
+    drag.current = { pointer: event.pointerId, x: event.clientX - offset.current.x, y: event.clientY - offset.current.y / (offset.current.y > 0 ? PULL_RESISTANCE : 1), lastX: event.clientX, lastY: event.clientY, time: event.timeStamp, vx: 0, vy: 0, axis: offset.current.x !== 0 ? "x" : offset.current.y !== 0 ? "y" : null };
   }
 
   function track(event: PointerEvent<HTMLDivElement>) {
@@ -78,7 +81,7 @@ export function Notification({ id, title, description, duration = 4000 }: { id: 
       current.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
     }
     if (current.axis === "x") move(dx, 0);
-    else move(0, dy > 0 ? dy * 0.23 : dy);
+    else move(0, dy > 0 ? Math.min(MAX_PULL, dy * PULL_RESISTANCE) : dy);
   }
 
   function finish(event: PointerEvent<HTMLDivElement>, cancelled = false) {
@@ -106,6 +109,7 @@ export function Notification({ id, title, description, duration = 4000 }: { id: 
   return (
     <div ref={element} className="gaurilla-notification w-[min(22rem,calc(100vw-2rem))] select-none touch-none cursor-grab rounded-lg border border-foreground/20 bg-card px-4 py-3.5 shadow-lg active:cursor-grabbing"
       onPointerDown={start} onPointerMove={track} onPointerUp={finish}
+      onClick={(event) => event.stopPropagation()}
       onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}>
       <p className="break-words font-display text-sm uppercase tracking-[0.18em] text-foreground">{title}</p>
       {description && <p className="mt-1 break-words text-xs text-muted-foreground">{description}</p>}
