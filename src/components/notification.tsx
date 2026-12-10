@@ -4,7 +4,7 @@ import { toast as sonnerToast } from "sonner";
 type Drag = { pointer: number; x: number; y: number; lastX: number; lastY: number; time: number; vx: number; vy: number; axis: "x" | "y" | null };
 
 const PULL_RESISTANCE = 0.23;
-const MAX_PULL = 64;
+const MAX_PULL = 44;
 
 export function Notification({ id, title, description, duration = 4000 }: { id: string | number; title: ReactNode; description?: ReactNode; duration?: number }) {
   const element = useRef<HTMLDivElement>(null);
