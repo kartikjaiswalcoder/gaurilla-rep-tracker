@@ -1,14 +1,26 @@
-import { useRef, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { toast as sonnerToast } from "sonner";
 
-type Drag = { pointer: number; x: number; y: number; lastX: number; lastY: number; time: number; vx: number; vy: number };
+type Drag = { pointer: number; x: number; y: number; lastX: number; lastY: number; time: number; vx: number; vy: number; axis: "x" | "y" | null };
 
-export function Notification({ id, title, description }: { id: string | number; title: ReactNode; description?: ReactNode }) {
+export function Notification({ id, title, description, duration = 4000 }: { id: string | number; title: ReactNode; description?: ReactNode; duration?: number }) {
   const element = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const animation = useRef<Animation | null>(null);
   const offset = useRef({ x: 0, y: 0 });
   const leaving = useRef(false);
+
+  // Own timer: when time runs out, leave upward from wherever the banner is, even mid-drag.
+  useEffect(() => {
+    if (!Number.isFinite(duration)) return;
+    const t = setTimeout(() => {
+      if (leaving.current) return;
+      drag.current = null;
+      const top = element.current?.getBoundingClientRect().top ?? 32;
+      settle(offset.current.x, offset.current.y - top - (element.current?.offsetHeight ?? 100) - 24, true);
+    }, duration);
+    return () => clearTimeout(t);
+  }, [duration]);
 
   function move(x: number, y: number) {
     offset.current = { x, y };
@@ -45,7 +57,7 @@ export function Notification({ id, title, description }: { id: string | number; 
       move(matrix.m41, matrix.m42);
     }
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { pointer: event.pointerId, x: event.clientX - offset.current.x, y: event.clientY - offset.current.y / (offset.current.y > 0 ? 0.23 : 1), lastX: event.clientX, lastY: event.clientY, time: event.timeStamp, vx: 0, vy: 0 };
+    drag.current = { pointer: event.pointerId, x: event.clientX - offset.current.x, y: event.clientY - offset.current.y / (offset.current.y > 0 ? 0.23 : 1), lastX: event.clientX, lastY: event.clientY, time: event.timeStamp, vx: 0, vy: 0, axis: offset.current.x !== 0 ? "x" : offset.current.y !== 0 ? "y" : null };
   }
 
   function track(event: PointerEvent<HTMLDivElement>) {
@@ -59,8 +71,14 @@ export function Notification({ id, title, description }: { id: string | number; 
     current.lastX = event.clientX;
     current.lastY = event.clientY;
     current.time = event.timeStamp;
+    const dx = event.clientX - current.x;
     const dy = event.clientY - current.y;
-    move(event.clientX - current.x, dy > 0 ? dy * 0.23 : dy);
+    if (!current.axis) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      current.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    }
+    if (current.axis === "x") move(dx, 0);
+    else move(0, dy > 0 ? dy * 0.23 : dy);
   }
 
   function finish(event: PointerEvent<HTMLDivElement>, cancelled = false) {
@@ -68,15 +86,16 @@ export function Notification({ id, title, description }: { id: string | number; 
     if (!current || current.pointer !== event.pointerId) return;
     event.stopPropagation();
     drag.current = null;
+    if (leaving.current) return;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     const { x, y } = offset.current;
     const fresh = event.timeStamp - current.time < 100;
     const horizontal = Math.abs(x) >= 80 || (fresh && Math.abs(current.vx) >= 0.55 && Math.abs(x) >= 12);
     const upward = y <= -40 || (fresh && current.vy <= -0.5 && y <= -8);
-    if (!cancelled && horizontal && (!upward || Math.abs(x) > Math.abs(y))) {
+    if (!cancelled && horizontal && current.axis === "x") {
       const direction = x < 0 ? -1 : 1;
       settle(direction * (window.innerWidth + (element.current?.offsetWidth ?? 352)), y, true);
-    } else if (!cancelled && upward) {
+    } else if (!cancelled && upward && current.axis === "y") {
       const top = element.current?.getBoundingClientRect().top ?? 32;
       settle(x, y - top - (element.current?.offsetHeight ?? 100) - 24, true);
     } else {
