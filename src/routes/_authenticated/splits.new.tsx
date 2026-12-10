@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { claimAction } from "@/lib/action-lock";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Plus, X } from "lucide-react";
@@ -35,6 +36,7 @@ function NewSplit() {
   const [workouts, setWorkouts] = useState<string[]>([""]);
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
+  const importLock = useRef(false);
 
   const rest = 7 - days.length;
 
@@ -66,7 +68,9 @@ function NewSplit() {
 
   // A code gives a fresh copy of someone's split: its days, workouts, exercises, sets and reps. Nothing logged comes along.
   async function importSplit() {
+    if (!claimAction(importLock)) return;
     setBusy(true);
+    let imported = false;
     try {
       const { data: splitId, error } = await supabase.rpc("import_split", { _code: code, _start_date: localDateStr() });
       if (error) {
@@ -77,12 +81,16 @@ function NewSplit() {
         toast.error("No split matches that code.");
         return;
       }
+      imported = true;
       void queryClient.invalidateQueries();
       bannerToast("Split imported");
       // Back to the home screen, where the new split shows up beside the others.
       void navigate({ to: "/splits", replace: true });
     } finally {
-      setBusy(false);
+      if (!imported) {
+        importLock.current = false;
+        setBusy(false);
+      }
     }
   }
 

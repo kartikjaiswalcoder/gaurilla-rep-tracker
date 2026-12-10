@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { claimAction } from "@/lib/action-lock";
 import { createFileRoute, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowLeft, Check, CircleCheckBig } from "lucide-react";
@@ -124,6 +125,7 @@ function SessionPage() {
   const [busy, setBusy] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [finishOpen, setFinishOpen] = useState(false);
+  const finishLock = useRef(false);
 
   const entriesRef = useRef(entries);
   const doneRef = useRef(done);
@@ -241,23 +243,29 @@ function SessionPage() {
     void navigate({ to: "/splits/$splitId", params: { splitId: session.split_id }, replace: true });
 
   async function finish(complete: boolean) {
+    if (finished || !claimAction(finishLock)) return;
     setBusy(true);
+    let saved = false;
     try {
       await settle();
       await must(
         supabase.from("sessions").update({ finished_at: new Date().toISOString() }).eq("id", session.id),
       );
+      saved = true;
       await queryClient.invalidateQueries();
       if (complete) bannerToast("Workout complete 🦍", "Every set, every exercise. Go eat.");
       else bannerToast("🦍 Workout ended");
       toSplit();
     } finally {
+      if (!saved) finishLock.current = false;
       setBusy(false);
     }
   }
 
   async function onFinishClick() {
+    if (finished || finishLock.current || busy) return;
     await settle();
+    if (finished || finishLock.current) return;
     if (allDone) void finish(true);
     else setFinishOpen(true);
   }
