@@ -4,7 +4,7 @@ import { Notification } from "@/components/notification";
 
 function notify(title: ReactNode, options?: ExternalToast) {
   const description = typeof options?.description === "function" ? options.description() : options?.description;
-  return sonnerToast.custom((id) => <Notification id={id} title={title} description={description} duration={options?.duration ?? 4000} />, { ...options, duration: Infinity });
+  return sonnerToast.custom((id) => <Notification id={id} title={title} description={description} duration={options?.duration ?? 4000} />, { ...options, description: undefined, duration: Infinity });
 }
 
 // Every status uses the same layout and gestures; Sonner owns lifetime and stacking.
