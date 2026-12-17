@@ -24,6 +24,25 @@ describe("sync common exercises", () => {
     }
   });
 
+  it("ignores a superset marker at the start or end of a name, but not sup", () => {
+    const curl = exerciseKey("Plate Wrist Curls");
+    for (const name of [
+      "SUPERSET Plate Wrist Curls",
+      "sUperset plate wrist curl",
+      "Super Set Plate Wrist Curls",
+      "super-set Plate Wrist Curls",
+      "super/set Plate Wrist Curls",
+      "ss Plate Wrist Curls",
+      "ss/ Plate Wrist Curls",
+      "Plate Wrist Curls /ss",
+      "Plate Wrist Curls superset",
+    ]) {
+      expect(exerciseKey(name)).toBe(curl);
+    }
+    expect(exerciseKey("Sup Plate Wrist Curls")).not.toBe(curl);
+    expect(exerciseKey("Rear-Delt Flys")).not.toBe(exerciseKey("DB Rear-Delt Flys"));
+  });
+
   it("uses the newest earlier-day values per set and falls back for a missing third set", () => {
     const rows = [
       row("a", "Push-ups", "old", at(10), 1, 20, 10),

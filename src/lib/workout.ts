@@ -119,10 +119,13 @@ export function formatLast(last: LastSet | undefined): string {
 
 /** Matches spelling-only differences without changing the exercise's displayed name. */
 export function exerciseKey(name: string): string {
-  return name
+  const cleaned = name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
-    .trim()
+    .trim();
+  // A superset marker (superset, super set, super-set, ss, /ss) at the start or end is not part of the name.
+  const unmarked = cleaned.replace(/^(?:super ?set|ss) /, "").replace(/ (?:super ?set|ss)$/, "");
+  return (unmarked || cleaned)
     .split(/\s+/)
     .map((word) => {
       if (["flye", "flyes", "flies", "flys"].includes(word)) return "fly";
