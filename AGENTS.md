@@ -28,3 +28,15 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Preserve imported screens as TanStack file routes and keep the target framework versions pinned, so migration does not change routing or runtime behavior.
+- Route all application notification calls through `src/lib/notifications.tsx` and the shared pointer-driven Notification; Sonner handles only stacking and lifetime. Center the Sonner container at every viewport width independently of the notification's drag transform, preventing mobile offsets without changing gestures.
+- Use the generated Cloud clients and managed OAuth integration, retaining owner-scoped database policies; sharing goes only through the `share_split` and `import_split` database functions.
+- Claim import and finish actions synchronously with the shared action lock, retaining it after a successful write; disabled button state alone cannot prevent rapid duplicate clicks.
+- Destructive confirmations use `ConfirmDialog` with `destructive`, and delete wording lives in `src/lib/delete-workouts.ts`, so the log list and the workout view cannot drift apart.
+- An incomplete workout is derived, not stored: a session with no `finished_at` that started before today's device midnight (`isExpired` in `src/lib/workout.ts`); the user's day boundary is device-local, so no server job can close sessions.
+- A share code resolves to an immutable snapshot row, never to the live split, and database triggers on splits, workouts and exercises clear the live split's code on any content change; triggers rather than screen code, so no edit path can leave a stale code.
+- Same-day ongoing sessions use the live workout and refresh `workout_snapshot` when loaded; Finish saves the displayed version. Completed and expired incomplete sessions read the stored snapshot, so template edits update Continue without changing history. Logged sets remain independent of live exercise foreign keys.
+- Empty attempts are discarded on Leave or Finish and filtered out of recent sessions and the Log; only attempts with at least one entered weight or rep can show Continue, Review or Re-attempt.
+- Exercise history rules live in `exerciseKey` and `pickLast` in `src/lib/workout.ts`: the per-split `splits.sync_common_exercises` setting defaults on (the old `user_preferences` table is deprecated); synced history groups normalized names across that split's sessions only and picks each set independently, while off keeps exact exercise IDs; nonempty sets from finished and expired incomplete earlier-day sessions count.
