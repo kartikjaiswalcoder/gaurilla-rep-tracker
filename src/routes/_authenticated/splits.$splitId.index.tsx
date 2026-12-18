@@ -4,7 +4,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { must, recentSessionsQuery, splitQuery } from "@/lib/data";
-import { clearLanding, peekLanding } from "@/lib/landing";
+import { clearLanding, peekLanding, setLanding } from "@/lib/landing";
 import { formatLongDay, localDateStr, workoutIndexOn } from "@/lib/schedule";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -72,12 +72,15 @@ function SplitToday() {
         .sort((a, b) => (b.finished_at ?? "").localeCompare(a.finished_at ?? ""))[0]
     : undefined;
 
-  const open = (sessionId: string, review = false) =>
+  const open = (sessionId: string, review = false) => {
+    // Back from a review returns to this workout's card once, not necessarily today's.
+    if (review && workout) setLanding(split.id, workout.id);
     void navigate({
       to: "/sessions/$sessionId",
       params: { sessionId },
       ...(review ? { state: { fromWorkoutArea: true } } : {}),
     });
+  };
 
   async function startFresh() {
     if (!workout) return;
@@ -118,7 +121,14 @@ function SplitToday() {
         }
       />
 
-      <Eyebrow>{formatLongDay(today)}</Eyebrow>
+      <div className="flex min-h-6 items-center gap-3">
+        <Eyebrow>{formatLongDay(today)}</Eyebrow>
+        {isScheduled && (
+          <span className="shrink-0 rounded-sm bg-foreground px-2 py-1 font-mono text-[10px] font-semibold uppercase leading-none tracking-[0.2em] text-background">
+            Today
+          </span>
+        )}
+      </div>
 
       {workout && !isScheduled && (
         <div className="mt-4 flex items-center justify-between gap-3">
