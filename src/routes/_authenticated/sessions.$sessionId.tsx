@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { claimAction } from "@/lib/action-lock";
-import { createFileRoute, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useBlocker, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowLeft, Check, CircleCheckBig, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -253,6 +253,16 @@ function SessionPage() {
 
   const hasEnteredValues = () =>
     Object.values(entriesRef.current).some((e) => toPositive(e.weight) !== null || toPositive(e.reps) !== null);
+
+  // The phone's or browser's Back asks the same question as the arrow at the top.
+  useBlocker({
+    shouldBlockFn: () => {
+      if (finished || finishLock.current || deleteLock.current) return false;
+      setLeaveOpen(true);
+      return true;
+    },
+    enableBeforeUnload: false,
+  });
 
   async function leave() {
     if (finished || !claimAction(finishLock)) return;
