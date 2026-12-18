@@ -10,7 +10,8 @@ const row = (
   set_number: number,
   weight: number | null,
   reps: number | null,
-): LoggedSet => ({ exercise_id, exercise_name, session_id, started_at, finished_at: started_at, set_number, weight, reps });
+  finished = true,
+): LoggedSet => ({ exercise_id, exercise_name, session_id, started_at, finished_at: finished ? started_at : null, set_number, weight, reps });
 
 describe("sync common exercises", () => {
   it("matches case, spacing, punctuation and common plural spellings", () => {
@@ -52,12 +53,24 @@ describe("sync common exercises", () => {
       row("b", "push up", "new", at(14), 2, 25, 7),
       row("b", "push up", "new", at(14), 3, null, null),
       row("c", "PUSHUPS", "empty", at(15), 1, null, null),
-      row("d", "pushups", "today", at(16), 1, 99, 99),
+      row("d", "pushups", "ongoing", at(16), 1, 99, 99, false),
     ];
-    expect(pickLast(rows, at(16, 12), true)[exerciseKey("pushups")]).toEqual([
+    expect(pickLast(rows, at(16, 12), true, new Date(at(16, 12)))[exerciseKey("pushups")]).toEqual([
       { set_number: 1, weight: 25, reps: 8 },
       { set_number: 2, weight: 25, reps: 7 },
       { set_number: 3, weight: 20, reps: 8 },
     ]);
+  });
+
+  it("counts a workout the moment it is in the Log: finished at once, incomplete after midnight", () => {
+    const now = new Date(at(16, 12));
+    const key = exerciseKey("curl");
+    const finishedToday = [row("a", "Curl", "old", at(10), 1, 10, 10), row("b", "Curls", "done", at(16), 1, 12, 8)];
+    expect(pickLast(finishedToday, now.toISOString(), true, now)[key]).toEqual([{ set_number: 1, weight: 12, reps: 8 }]);
+    expect(pickLast(finishedToday, now.toISOString(), false, now)["b"]).toEqual([{ set_number: 1, weight: 12, reps: 8 }]);
+
+    const unfinished = (day: number) => [row("a", "Curl", "old", at(10), 1, 10, 10), row("b", "Curls", "left", at(day), 1, 12, 8, false)];
+    expect(pickLast(unfinished(16), now.toISOString(), true, now)[key]).toEqual([{ set_number: 1, weight: 10, reps: 10 }]);
+    expect(pickLast(unfinished(15), now.toISOString(), true, now)[key]).toEqual([{ set_number: 1, weight: 12, reps: 8 }]);
   });
 });

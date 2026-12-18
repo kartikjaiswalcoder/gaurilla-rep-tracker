@@ -146,18 +146,23 @@ export type LoggedSet = LastSet & {
 };
 
 /**
- * "Last" uses finished and expired incomplete sessions from earlier days only.
+ * "Last" uses every session already in the Log that started before `before`: finished ones
+ * count at once, incomplete ones once they expire at device midnight. Ongoing attempts never count.
  * With syncing on, each set independently comes from the newest matching exercise
  * name, so a missing set keeps its own most recent earlier entry. Empty sets never count.
  */
 export function pickLast(
   rows: LoggedSet[],
-  currentStartedAt: string,
+  before: string,
   syncCommonExercises = false,
+  now: Date = new Date(),
 ): Record<string, LastSet[]> {
-  const cutoff = Date.parse(dayStart(currentStartedAt));
+  const cutoff = Date.parse(before);
   const usable = rows.filter(
-    (r) => Date.parse(r.started_at) < cutoff && (r.weight !== null || r.reps !== null),
+    (r) =>
+      Date.parse(r.started_at) < cutoff &&
+      (r.finished_at !== null || isExpired(r, now)) &&
+      (r.weight !== null || r.reps !== null),
   );
   const last: Record<string, LastSet[]> = {};
 

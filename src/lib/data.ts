@@ -122,7 +122,9 @@ export const sessionQuery = (id: string) =>
         }
       }
 
-      // "Last": earlier-day finished and incomplete sets, optionally shared by exercise name.
+      // "Last": sets of sessions already in the Log, optionally shared by exercise name.
+      // An ongoing attempt sees everything logged so far; history sees what came before it.
+      const lastBefore = ongoing ? new Date().toISOString() : data.started_at;
       const last: Record<string, LastSet[]> = {};
       const ids = exercises.map((e) => e.id);
       if (ids.length > 0) {
@@ -132,7 +134,7 @@ export const sessionQuery = (id: string) =>
             .from("sessions")
             .select("id, started_at, finished_at, workout_snapshot, set_logs(exercise_id, set_number, weight, reps)")
             .eq("split_id", data.split_id)
-            .lt("started_at", dayStart(data.started_at))
+            .lt("started_at", lastBefore)
             .order("started_at", { ascending: false })
             .limit(300);
           if (prev.error) throw new Error(prev.error.message);
@@ -159,7 +161,7 @@ export const sessionQuery = (id: string) =>
             .from("set_logs")
             .select("exercise_id, set_number, weight, reps, session_id, sessions!inner(started_at, finished_at)")
             .in("exercise_id", ids)
-            .lt("sessions.started_at", dayStart(data.started_at))
+            .lt("sessions.started_at", lastBefore)
             .order("created_at", { ascending: false })
             .limit(1000);
           if (prev.error) throw new Error(prev.error.message);
@@ -175,7 +177,7 @@ export const sessionQuery = (id: string) =>
             finished_at: r.sessions.finished_at,
           }));
         }
-        const picked = pickLast(rows, data.started_at, syncCommonExercises);
+        const picked = pickLast(rows, lastBefore, syncCommonExercises);
         for (const exercise of exercises) {
           const sets = picked[syncCommonExercises ? exerciseKey(exercise.name) : exercise.id];
           if (sets) last[exercise.id] = sets;
