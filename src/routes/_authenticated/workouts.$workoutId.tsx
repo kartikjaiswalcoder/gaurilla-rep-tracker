@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, Plus, X } from "lucide-react";
@@ -36,6 +36,45 @@ function EditWorkout() {
     await must(supabase.from("exercises").update(patch).eq("id", id));
     await refresh();
   }
+
+  type Patch = { name: string } | { sets: number } | { rep_range: string };
+  // What each field last stored, and the saves still waiting for a pause in typing.
+  const stored = useRef<Record<string, string | number>>({});
+  const queued = useRef<Record<string, { timer: ReturnType<typeof setTimeout>; run: () => void }>>({});
+
+  /** Saves one field now, unless it already holds this value. */
+  function save(id: string, patch: Patch, current: string | number) {
+    const [field, value] = Object.entries(patch)[0] as [string, string | number];
+    const k = `${id}:${field}`;
+    clearTimeout(queued.current[k]?.timer);
+    delete queued.current[k];
+    if (value === (stored.current[k] ?? current)) return;
+    stored.current[k] = value;
+    void updateExercise(id, patch);
+  }
+
+  /** Saves a field shortly after typing stops, so nothing depends on tapping outside it. */
+  function saveSoon(id: string, patch: Patch, current: string | number) {
+    const k = `${id}:${Object.keys(patch)[0]}`;
+    clearTimeout(queued.current[k]?.timer);
+    const run = () => save(id, patch, current);
+    queued.current[k] = { timer: setTimeout(run, 500), run };
+  }
+
+  // Leaving the page (Back included) saves whatever is still waiting.
+  useEffect(() => {
+    const flush = () => Object.values(queued.current).forEach((q) => q.run());
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
+
+  const setsOf = (raw: string) => {
+    const typed = toPositive(cleanInt(raw));
+    return typed === null ? DEFAULT_SETS : Math.min(MAX_SETS, typed);
+  };
 
   async function addExercise() {
     const position = workout.exercises.reduce((m, e) => Math.max(m, e.position + 1), 0);
@@ -108,10 +147,8 @@ function EditWorkout() {
               autoFocus={e.name === ""}
               enterKeyHint="done"
               onKeyDown={blurOnEnter}
-              onBlur={(ev) => {
-                const v = ev.target.value.trim();
-                if (v !== e.name) void updateExercise(e.id, { name: v });
-              }}
+              onChange={(ev) => saveSoon(e.id, { name: ev.target.value.trim() }, e.name)}
+              onBlur={(ev) => save(e.id, { name: ev.target.value.trim() }, e.name)}
               className={fieldClass}
             />
             <input
@@ -124,13 +161,14 @@ function EditWorkout() {
               onKeyDown={blurOnEnter}
               onChange={(ev) => {
                 ev.target.value = cleanInt(ev.target.value, MAX_SET_DIGITS);
+                saveSoon(e.id, { sets: setsOf(ev.target.value) }, e.sets);
               }}
               onBlur={(ev) => {
                 // Empty or zero: the box goes back to the gray default, which is what's saved.
                 const typed = toPositive(cleanInt(ev.target.value));
-                const n = typed === null ? DEFAULT_SETS : Math.min(MAX_SETS, typed);
+                const n = setsOf(ev.target.value);
                 ev.target.value = typed === null ? "" : String(n);
-                if (n !== e.sets) void updateExercise(e.id, { sets: n });
+                save(e.id, { sets: n }, e.sets);
               }}
               className={cn(fieldClass, "px-1 text-center font-mono")}
             />
@@ -144,12 +182,13 @@ function EditWorkout() {
               onKeyDown={blurOnEnter}
               onChange={(ev) => {
                 ev.target.value = cleanRepRange(ev.target.value);
+                saveSoon(e.id, { rep_range: tidyRepRange(ev.target.value) || DEFAULT_REP_RANGE }, e.rep_range);
               }}
               onBlur={(ev) => {
                 const typed = tidyRepRange(ev.target.value);
                 const v = typed || DEFAULT_REP_RANGE;
                 ev.target.value = typed;
-                if (v !== e.rep_range) void updateExercise(e.id, { rep_range: v });
+                save(e.id, { rep_range: v }, e.rep_range);
               }}
               className={cn(fieldClass, "px-1 text-center font-mono")}
             />
