@@ -404,7 +404,7 @@ function SessionPage() {
               <button
                 onClick={() => setDeleteOpen(true)}
                 aria-label="Delete workout"
-                className={cn(iconButtonClass, "text-foreground hover:text-destructive")}
+                className={cn(iconButtonClass, "size-8 text-foreground hover:text-destructive")}
               >
                 <Trash2 />
               </button>
