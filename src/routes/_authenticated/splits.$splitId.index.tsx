@@ -223,7 +223,7 @@ function SplitToday() {
         </div>
       )}
 
-      {split.workouts.length > 1 && (
+      {(split.workouts.length > 1 || (!scheduled && split.workouts.length > 0)) && (
         <section className="mt-14">
           <Eyebrow className="mb-3">All workouts</Eyebrow>
           <div className="flex flex-wrap gap-2">
