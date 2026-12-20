@@ -102,6 +102,32 @@ function SetRow({
   );
 }
 
+/** Time since Start, counted from the saved start time so leaving or closing the app never resets it. */
+function WorkoutTimer({ startedAt, finishedAt }: { startedAt: string; finishedAt: string | null }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (finishedAt) return;
+    const tick = () => setNow(Date.now());
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [finishedAt]);
+  const secs = Math.max(0, Math.floor(((finishedAt ? Date.parse(finishedAt) : now) - Date.parse(startedAt)) / 1000));
+  const two = (n: number) => String(n).padStart(2, "0");
+  const h = Math.floor(secs / 3600);
+  const text = `${h > 0 ? `${h}:` : ""}${two(Math.floor((secs % 3600) / 60))}:${two(secs % 60)}`;
+  return (
+    <span
+      role="timer"
+      aria-label="Workout time"
+      suppressHydrationWarning
+      className="inline-flex h-9 items-center rounded-md border border-border px-3 font-mono text-sm tabular-nums text-foreground"
+    >
+      {text}
+    </span>
+  );
+}
+
 function SessionPage() {
   const { sessionId } = Route.useParams();
   const { data: session } = useSuspenseQuery(sessionQuery(sessionId));
@@ -361,7 +387,9 @@ function SessionPage() {
           </>
         }
         right={
-          finished && (
+          <>
+            {!incomplete && <WorkoutTimer startedAt={session.started_at} finishedAt={session.finished_at} />}
+            {finished && (
             <button
               onClick={() => setDeleteOpen(true)}
               aria-label="Delete workout"
@@ -369,17 +397,16 @@ function SessionPage() {
             >
               <Trash2 />
             </button>
-          )
+            )}
+          </>
         }
       />
       <h1 className="break-words font-display text-4xl uppercase leading-none tracking-wide">
         {session.workout.name}
       </h1>
-      {!finished && (
-        <Eyebrow className="mt-4 text-foreground">
-          {doneCount}/{total} done
-        </Eyebrow>
-      )}
+      <Eyebrow className="mt-4 text-foreground">
+        {doneCount}/{total} done
+      </Eyebrow>
 
       <div className="mt-10 space-y-10">
         {session.exercises.map((e, i) => {
