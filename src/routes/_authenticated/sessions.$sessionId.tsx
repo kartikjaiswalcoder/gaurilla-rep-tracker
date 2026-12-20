@@ -131,13 +131,9 @@ function WorkoutTimer({ startedAt, finishedAt }: { startedAt: string; finishedAt
       role="timer"
       aria-label="Workout time"
       suppressHydrationWarning
-      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border/60 bg-secondary/50 px-2.5 font-mono text-xs tabular-nums text-foreground"
+      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border/60 bg-secondary/50 px-2.5 font-mono text-xs tabular-nums text-foreground"
     >
-      {finishedAt ? (
-        <Check className="size-3.5 text-muted-foreground" />
-      ) : (
-        <Timer className="size-3.5 text-muted-foreground animate-pulse" />
-      )}
+      <Timer className={`size-3.5 text-muted-foreground${finishedAt ? "" : " animate-pulse"}`} />
       {text}
     </span>
   );
@@ -394,7 +390,7 @@ function SessionPage() {
             </button>
             {finished ? (
               <span className="rounded-sm border border-border px-2 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                {incomplete ? "Incomplete" : "Completed"}
+                {allDone ? "Complete" : "Incomplete"}
               </span>
             ) : (
               <Eyebrow>In progress</Eyebrow>
