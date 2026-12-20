@@ -33,7 +33,7 @@ function SettingsPage() {
   async function signOut() {
     setBusy(true);
     await queryClient.cancelQueries();
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     await navigate({ to: "/auth", replace: true });
     queryClient.clear();
   }
