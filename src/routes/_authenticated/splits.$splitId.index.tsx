@@ -230,7 +230,7 @@ function SplitToday() {
             {split.workouts.map((w) => (
               <button
                 key={w.id}
-                onClick={() => setPickedId(w.id)}
+                onClick={() => setPickedId(workout?.id === w.id && w.id !== scheduled?.id ? null : w.id)}
                 aria-pressed={workout?.id === w.id}
                 className={cn(
                   "h-9 rounded-md border px-3 text-xs uppercase tracking-wider transition-colors",
