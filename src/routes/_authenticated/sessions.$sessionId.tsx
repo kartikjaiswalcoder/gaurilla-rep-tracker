@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { claimAction } from "@/lib/action-lock";
 import { createFileRoute, useBlocker, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowLeft, Check, CircleCheckBig, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, Check, CircleCheckBig, Timer, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { deleteSessions, logsQuery, must, sessionQuery } from "@/lib/data";
 import { setLanding } from "@/lib/landing";
@@ -102,9 +102,16 @@ function SetRow({
   );
 }
 
-/** Time since Start, counted from the saved start time so leaving or closing the app never resets it. */
+/** Time since Start: anchors to 00:00 on fresh start, preserves true elapsed time on reload or review. */
 function WorkoutTimer({ startedAt, finishedAt }: { startedAt: string; finishedAt: string | null }) {
+  const [initialStart] = useState(() => {
+    const started = Date.parse(startedAt);
+    const elapsed = Date.now() - started;
+    // Eliminates the 3-4s server creation/load delay if opened right after Start
+    return !finishedAt && elapsed < 20000 ? Date.now() : started;
+  });
   const [now, setNow] = useState(() => Date.now());
+
   useEffect(() => {
     if (finishedAt) return;
     const tick = () => setNow(Date.now());
@@ -112,17 +119,25 @@ function WorkoutTimer({ startedAt, finishedAt }: { startedAt: string; finishedAt
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, [finishedAt]);
-  const secs = Math.max(0, Math.floor(((finishedAt ? Date.parse(finishedAt) : now) - Date.parse(startedAt)) / 1000));
+
+  const base = finishedAt ? Date.parse(startedAt) : initialStart;
+  const secs = Math.max(0, Math.floor(((finishedAt ? Date.parse(finishedAt) : now) - base) / 1000));
   const two = (n: number) => String(n).padStart(2, "0");
   const h = Math.floor(secs / 3600);
   const text = `${h > 0 ? `${h}:` : ""}${two(Math.floor((secs % 3600) / 60))}:${two(secs % 60)}`;
+
   return (
     <span
       role="timer"
       aria-label="Workout time"
       suppressHydrationWarning
-      className="inline-flex h-9 items-center rounded-md border border-border px-3 font-mono text-sm tabular-nums text-foreground"
+      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border/60 bg-secondary/50 px-2.5 font-mono text-xs tabular-nums text-foreground"
     >
+      {finishedAt ? (
+        <Check className="size-3.5 text-muted-foreground" />
+      ) : (
+        <Timer className="size-3.5 text-muted-foreground animate-pulse" />
+      )}
       {text}
     </span>
   );
@@ -387,18 +402,18 @@ function SessionPage() {
           </>
         }
         right={
-          <>
+          <div className="flex items-center gap-2">
             {!incomplete && <WorkoutTimer startedAt={session.started_at} finishedAt={session.finished_at} />}
             {finished && (
-            <button
-              onClick={() => setDeleteOpen(true)}
-              aria-label="Delete workout"
-              className={cn(iconButtonClass, "text-foreground hover:text-destructive")}
-            >
-              <Trash2 />
-            </button>
+              <button
+                onClick={() => setDeleteOpen(true)}
+                aria-label="Delete workout"
+                className={cn(iconButtonClass, "text-foreground hover:text-destructive")}
+              >
+                <Trash2 />
+              </button>
             )}
-          </>
+          </div>
         }
       />
       <h1 className="break-words font-display text-4xl uppercase leading-none tracking-wide">
