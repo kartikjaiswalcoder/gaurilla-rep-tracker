@@ -58,15 +58,15 @@ function AuthPage() {
   }, [navigate]);
 
   async function oauth(provider: "google") {
-    const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: `${window.location.origin}/auth`,
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo: `${window.location.origin}/auth`,
+      },
     });
-    if (result.error) {
+    if (error) {
       toast.error("Sign-in didn't work. Try again.");
-      return;
     }
-    if (result.redirected) return;
-    void navigate({ to: "/splits", replace: true });
   }
 
   async function submit(e: FormEvent) {
