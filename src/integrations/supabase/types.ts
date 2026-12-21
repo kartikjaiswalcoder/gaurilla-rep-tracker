@@ -58,6 +58,7 @@ export type Database = {
       }
       sessions: {
         Row: {
+          created_at: string
           done_exercise_ids: string[]
           finished_at: string | null
           id: string
@@ -69,6 +70,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          created_at?: string
           done_exercise_ids?: string[]
           finished_at?: string | null
           id?: string
@@ -79,6 +81,7 @@ export type Database = {
           workout_snapshot?: Json | null
         }
         Update: {
+          created_at?: string
           done_exercise_ids?: string[]
           finished_at?: string | null
           id?: string
@@ -273,7 +276,7 @@ export type Database = {
     }
     Functions: {
       import_split: {
-        Args: { _code: string; _start_date: string }
+        Args: { _code: string; _start_date?: string }
         Returns: string
       }
       share_split: { Args: { _split_id: string }; Returns: string }
