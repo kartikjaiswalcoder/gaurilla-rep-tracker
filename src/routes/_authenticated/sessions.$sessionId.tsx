@@ -133,7 +133,7 @@ function WorkoutTimer({ startedAt, finishedAt }: { startedAt: string; finishedAt
       suppressHydrationWarning
       className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border/60 bg-secondary/50 px-2.5 font-mono text-xs tabular-nums text-foreground"
     >
-      <Timer className={`size-3.5 text-muted-foreground${finishedAt ? "" : " animate-pulse"}`} />
+      <Timer className={`size-3.5 -translate-y-px text-muted-foreground${finishedAt ? "" : " animate-pulse"}`} />
       {text}
     </span>
   );
@@ -406,7 +406,7 @@ function SessionPage() {
                 aria-label="Delete workout"
                 className={cn(iconButtonClass, "size-8 text-foreground hover:text-destructive")}
               >
-                <Trash2 />
+                <Trash2 className="-translate-y-[1.5px]" />
               </button>
             )}
           </div>
