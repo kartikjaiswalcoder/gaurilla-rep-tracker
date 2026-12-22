@@ -84,6 +84,18 @@ function AuthPage() {
           <GoogleLogo />
           Continue with Google
         </Button>
+        <Button
+          type="button"
+          onClick={() => void oauth("google")}
+          className="mt-8 h-11 w-full gap-[10px] border border-[#8E918F] bg-[#131314] px-3 font-medium text-[#E3E3E3] hover:bg-[#131314]/80"
+        >
+          <GoogleLogo />
+          Continue with Google
+        </Button>
+
+        <p className="mt-5 text-center text-xs text-muted-foreground">
+          Track every set. Beat your last.
+        </p>
       </div>
     </main>
   );
