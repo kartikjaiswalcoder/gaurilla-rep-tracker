@@ -72,9 +72,9 @@ function AuthPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-6 py-10">
       <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8">
-        <Logo className="mb-5 size-14" />
+        <Logo className="mb-4 size-16" />
         <Wordmark className="text-2xl" />
-        <p className="mt-2 text-sm text-muted-foreground">Sign in to train.</p>
+        <p className="mt-1 text-xs text-muted-foreground">Sign in to train.</p>
 
         <Button
           type="button"
