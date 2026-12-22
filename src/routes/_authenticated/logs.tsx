@@ -122,6 +122,7 @@ function LogsPage() {
           <>
             {selecting && (
               <button
+                onPointerDown={buzz}
                 onClick={() => {
                   buzz();
                   setPicked(allSelected ? new Set() : new Set(logs.map((l) => l.id)));
@@ -165,7 +166,10 @@ function LogsPage() {
                     params={{ sessionId: l.id }}
                     draggable={false}
                     onPointerDown={(e) => {
-                      if (e.button === 0) startHold(l.id);
+                      if (e.button === 0) {
+                        if (selecting) buzz();
+                        startHold(l.id);
+                      }
                     }}
                     onPointerUp={cancelHold}
                     onPointerLeave={cancelHold}
