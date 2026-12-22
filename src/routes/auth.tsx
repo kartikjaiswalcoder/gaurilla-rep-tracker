@@ -70,31 +70,21 @@ function AuthPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center bg-background px-6 py-8">
-      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Rep tracker</p>
-
-      <div className="flex w-full max-w-sm flex-1 flex-col items-center justify-center py-10 text-center">
-        <Logo className="size-24" />
-        <Wordmark className="mt-6 text-4xl" />
-        <p className="mt-3 text-sm text-muted-foreground">Sign in to train.</p>
-
-        <ul className="mt-10 grid w-full grid-cols-3 divide-x divide-border border-y border-border py-4 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-          <li>Split</li>
-          <li>Lift</li>
-          <li>Log</li>
-        </ul>
+    <main className="flex min-h-screen items-center justify-center bg-background px-6 py-10">
+      <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8">
+        <Logo className="mb-5 size-14" />
+        <Wordmark className="text-2xl" />
+        <p className="mt-2 text-sm text-muted-foreground">Sign in to train.</p>
 
         <Button
           type="button"
           onClick={() => void oauth("google")}
-          className="mt-10 h-11 w-full gap-[10px] border border-[#8E918F] bg-[#131314] px-3 font-medium text-[#E3E3E3] hover:bg-[#131314]/80"
+          className="mt-8 h-11 w-full gap-[10px] border border-[#8E918F] bg-[#131314] px-3 font-medium text-[#E3E3E3] hover:bg-[#131314]/80"
         >
           <GoogleLogo />
           Continue with Google
         </Button>
       </div>
-
-      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground/60">Beat your last</p>
     </main>
   );
 }

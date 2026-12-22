@@ -49,6 +49,11 @@ function LogsPage() {
   const selecting = selected.length > 0;
   const allSelected = selecting && selected.length === logs.length;
 
+  // A short buzz on phones that support it; holding an entry already buzzes on its own.
+  const buzz = () => {
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(15);
+  };
+
   const toggle = (id: string) =>
     setPicked((cur) => {
       const next = new Set(cur);
@@ -116,7 +121,10 @@ function LogsPage() {
           <>
             {selecting && (
               <button
-                onClick={() => setPicked(allSelected ? new Set() : new Set(logs.map((l) => l.id)))}
+                onClick={() => {
+                  buzz();
+                  setPicked(allSelected ? new Set() : new Set(logs.map((l) => l.id)));
+                }}
                 className="inline-flex h-10 items-center rounded-md px-2 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground"
               >
                 {allSelected ? "Deselect all" : "Select all"}
@@ -168,6 +176,7 @@ function LogsPage() {
                         e.preventDefault();
                       } else if (selecting) {
                         e.preventDefault();
+                        buzz();
                         toggle(l.id);
                       }
                     }}
