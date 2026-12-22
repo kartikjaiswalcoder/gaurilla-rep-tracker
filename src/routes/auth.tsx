@@ -85,9 +85,9 @@ function AuthPage() {
           Continue with Google
         </Button>
 
-        <p className="mt-5 text-center text-xs text-muted-foreground">
-          Track every set. Beat your last.
-        </p>
+<p className="mt-3.5 text-center text-xs text-muted-foreground">
+  Track every set. Beat your last.
+</p>
       </div>
     </main>
   );
