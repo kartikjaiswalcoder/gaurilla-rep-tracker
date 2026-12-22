@@ -171,7 +171,10 @@ function LogsPage() {
                         toggle(l.id);
                       }
                     }}
-                    className="flex select-none items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 transition-colors [-webkit-touch-callout:none] hover:border-foreground/40"
+                    className={cn(
+                      "flex select-none items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 transition-colors [-webkit-touch-callout:none]",
+                      isPicked ? "border-foreground/50" : "border-border hover:border-foreground/40",
+                    )}
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-display text-base uppercase tracking-wide">{l.workout}</span>
