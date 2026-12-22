@@ -51,7 +51,7 @@ function LogsPage() {
 
   // A short buzz on phones that support it; holding an entry already buzzes on its own.
   const buzz = () => {
-    if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(15);
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(40);
   };
 
   const toggle = (id: string) =>
@@ -68,6 +68,7 @@ function LogsPage() {
     holdTimer.current = setTimeout(() => {
       // The click that follows the hold must not open or toggle the entry again.
       held.current = true;
+      buzz();
       toggle(id);
     }, HOLD_MS);
   }
