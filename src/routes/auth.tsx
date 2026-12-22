@@ -1,10 +1,9 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "@/lib/notifications";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
-import { Logo, Wordmark, fieldClass } from "@/components/chrome";
+import { Logo, Wordmark } from "@/components/chrome";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -20,8 +19,6 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type Mode = "in" | "up" | "forgot";
-
 function GoogleLogo() {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 18, height: 18 }}>
@@ -35,12 +32,6 @@ function GoogleLogo() {
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<Mode>("in");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-
   // The form stays hidden until we know nobody is signed in, so a signed-in user never sees it.
   const [signedOut, setSignedOut] = useState(false);
 
@@ -69,38 +60,6 @@ function AuthPage() {
     }
   }
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setNotice(null);
-    try {
-      if (mode === "forgot") {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/reset-password`,
-        });
-        if (error) throw error;
-        setNotice("Check your email for a link to set a new password.");
-      } else if (mode === "up") {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/auth` },
-        });
-        if (error) throw error;
-        if (data.session) void navigate({ to: "/splits", replace: true });
-        else setNotice("Check your email and tap the link to confirm your account.");
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        void navigate({ to: "/splits", replace: true });
-      }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   if (!signedOut) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background">
@@ -115,82 +74,17 @@ function AuthPage() {
       <div className="w-full max-w-sm">
         <Logo className="mb-5 size-14" />
         <Wordmark className="text-2xl" />
-        <p className="mt-2 text-sm text-muted-foreground">
-          {mode === "up" ? "Create your account." : mode === "forgot" ? "Reset your password." : "Sign in to train."}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">Sign in to train.</p>
 
-        {mode !== "forgot" && (
-          <>
-            <div className="mt-8 space-y-2">
-              <Button
-                type="button"
-                onClick={() => void oauth("google")}
-                className="h-11 w-full gap-[10px] border border-[#8E918F] bg-[#131314] px-3 font-medium text-[#E3E3E3] hover:bg-[#131314]/80"
-              >
-                <GoogleLogo />
-                Continue with Google
-              </Button>
-            </div>
-            <div className="my-6 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-              <span className="h-px flex-1 bg-border" />
-              or
-              <span className="h-px flex-1 bg-border" />
-            </div>
-          </>
-        )}
-
-        <form onSubmit={submit} className={mode === "forgot" ? "mt-8 space-y-2" : "space-y-2"}>
-          <label className="sr-only" htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            required
-            autoComplete="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className={fieldClass}
-          />
-          {mode !== "forgot" && (
-            <>
-              <label className="sr-only" htmlFor="password">Password</label>
-              <input
-                id="password"
-                type="password"
-                required
-                minLength={6}
-                autoComplete={mode === "up" ? "new-password" : "current-password"}
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={fieldClass}
-              />
-            </>
-          )}
-          <Button type="submit" disabled={busy} className="h-11 w-full">
-            {mode === "up" ? "Create account" : mode === "forgot" ? "Send reset link" : "Sign in"}
-          </Button>
-        </form>
-
-        {notice && <p className="mt-4 text-sm text-foreground">{notice}</p>}
-
-        <div className="mt-6 flex items-center justify-between text-sm text-muted-foreground">
-          <button
+        <div className="mt-8">
+          <Button
             type="button"
-            onClick={() => { setMode(mode === "in" ? "up" : "in"); setNotice(null); }}
-            className="underline-offset-4 hover:text-foreground hover:underline"
+            onClick={() => void oauth("google")}
+            className="h-11 w-full gap-[10px] border border-[#8E918F] bg-[#131314] px-3 font-medium text-[#E3E3E3] hover:bg-[#131314]/80"
           >
-            {mode === "in" ? "Create an account" : "I have an account"}
-          </button>
-          {mode === "in" && (
-            <button
-              type="button"
-              onClick={() => { setMode("forgot"); setNotice(null); }}
-              className="underline-offset-4 hover:text-foreground hover:underline"
-            >
-              Forgot password
-            </button>
-          )}
+            <GoogleLogo />
+            Continue with Google
+          </Button>
         </div>
       </div>
     </main>
