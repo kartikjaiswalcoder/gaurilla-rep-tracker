@@ -52,7 +52,7 @@ function LogsPage() {
   // A short buzz on phones that support it; holding an entry already buzzes on its own.
   const buzz = () => {
     if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-      navigator.vibrate(80);
+      navigator.vibrate(40);
     }
   };
 
