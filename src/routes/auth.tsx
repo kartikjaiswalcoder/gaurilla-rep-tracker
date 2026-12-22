@@ -72,14 +72,14 @@ function AuthPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-6 py-10">
       <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 pt-7">
-        <Logo className="-ml-1.5 mb-3 size-[72px]" />
+        <Logo className="-ml-1.5 mb-1.5 size-[72px]" />
         <Wordmark className="text-2xl" />
         <p className="mt-1 text-xs text-muted-foreground">Sign in to train.</p>
 
         <Button
           type="button"
           onClick={() => void oauth("google")}
-          className="mt-9 h-11 w-full gap-[10px] border border-[#8E918F] bg-[#131314] px-3 font-medium text-[#E3E3E3] hover:bg-[#131314]/80"
+          className="mt-10 h-11 w-full gap-[10px] border border-[#8E918F] bg-[#131314] px-3 font-medium text-[#E3E3E3] hover:bg-[#131314]/80"
         >
           <GoogleLogo />
           Continue with Google
