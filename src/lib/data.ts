@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { toast } from "@/lib/notifications";
 import { supabase } from "@/integrations/supabase/client";
-import { dayStart, exerciseKey, followsWorkoutEdits, hasLoggedValues, pickLast, readWorkoutSnapshot, type FrozenExercise, type LastSet, type LoggedSet } from "@/lib/workout";
+import { dayStart, exerciseKey, followsWorkoutEdits, hasLoggedValues, pickLast, pickPrBase, readWorkoutSnapshot, type FrozenExercise, type LastSet, type LoggedSet } from "@/lib/workout";
 
 const byPos = (a: { position: number }, b: { position: number }) => a.position - b.position;
 
@@ -126,6 +126,7 @@ export const sessionQuery = (id: string) =>
       // An ongoing attempt sees everything logged so far; history sees what came before it.
       const lastBefore = ongoing ? new Date().toISOString() : data.started_at;
       const last: Record<string, LastSet[]> = {};
+      const prBases: Record<string, number | null> = {};
       const ids = exercises.map((e) => e.id);
       if (ids.length > 0) {
         let rows: LoggedSet[] = [];
@@ -179,11 +180,12 @@ export const sessionQuery = (id: string) =>
         }
         const picked = pickLast(rows, lastBefore, syncCommonExercises);
         for (const exercise of exercises) {
+          prBases[exercise.id] = pickPrBase(rows, exercise, lastBefore, syncCommonExercises);
           const sets = picked[syncCommonExercises ? exerciseKey(exercise.name) : exercise.id];
           if (sets) last[exercise.id] = sets;
         }
       }
-      return { ...data, workout: { id: data.workouts.id, name: frozen?.name ?? data.workouts.name }, exercises, last };
+      return { ...data, workout: { id: data.workouts.id, name: frozen?.name ?? data.workouts.name }, exercises, last, prBases };
     },
   });
 

@@ -145,6 +145,24 @@ export type LoggedSet = LastSet & {
   finished_at: string | null;
 };
 
+/** PR history ignores weights whose reps missed this exercise's minimum target. */
+export function pickPrBase(
+  rows: LoggedSet[],
+  exercise: { id: string; name: string; rep_range: string },
+  before: string,
+  syncCommonExercises: boolean,
+  now: Date = new Date(),
+): number | null {
+  const minimum = parseInt(exercise.rep_range, 10) || Number(DEFAULT_REP_RANGE.split("-")[0]);
+  const history = rows.filter((r) =>
+    (syncCommonExercises ? exerciseKey(r.exercise_name) === exerciseKey(exercise.name) : r.exercise_id === exercise.id) &&
+    Date.parse(r.started_at) < Date.parse(before) &&
+    (r.finished_at !== null || isExpired(r, now)) && r.weight !== null && r.weight > 0,
+  );
+  if (!history.length) return null;
+  return history.reduce((peak, r) => r.reps !== null && r.reps >= minimum ? Math.max(peak, r.weight ?? 0) : peak, 0);
+}
+
 /**
  * "Last" uses every session already in the Log that started before `before`: finished ones
  * count at once, incomplete ones once they expire at device midnight. Ongoing attempts never count.

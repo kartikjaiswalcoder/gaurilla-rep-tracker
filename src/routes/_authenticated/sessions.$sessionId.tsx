@@ -254,11 +254,10 @@ function SessionPage() {
     timers.current[k] = setTimeout(() => saveSet(exerciseId, setNumber), 600);
   }
 
-  // PR rule: a set beats the exercise's highest Last weight with at least the lowest reps of the range.
+  // PR rule: beat the highest historical weight that reached the exercise's minimum reps.
   type Ex = (typeof session.exercises)[number];
   const prBase = (e: Ex) => {
-    const ws = (session.last[e.id] ?? []).map((l) => l.weight).filter((w): w is number => w !== null && w > 0);
-    return ws.length ? Math.max(...ws) : null;
+    return session.prBases[e.id] ?? null;
   };
   const prWeight = (e: Ex, n: number, src: Record<string, Entry>) => {
     const base = prBase(e);

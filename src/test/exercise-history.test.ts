@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exerciseKey, pickLast, type LoggedSet } from "@/lib/workout";
+import { exerciseKey, pickLast, pickPrBase, type LoggedSet } from "@/lib/workout";
 
 const at = (day: number, hour = 9) => new Date(2026, 11, day, hour).toISOString();
 const row = (
@@ -14,6 +14,26 @@ const row = (
 ): LoggedSet => ({ exercise_id, exercise_name, session_id, started_at, finished_at: finished ? started_at : null, set_number, weight, reps });
 
 describe("sync common exercises", () => {
+  it("keeps Last at 45 × 7 but permits a PR at 45 × 9 for an 8-12 target", () => {
+    const rows = [row("a", "Pushdown", "old", at(10), 1, 40, 8), row("a", "Pushdown", "last", at(11), 1, 45, 7)];
+    const base = pickPrBase(rows, { id: "a", name: "Pushdown", rep_range: "8-12" }, at(12), false);
+    expect(base).toBe(40);
+    expect(45 > (base ?? Infinity) && 9 >= 8).toBe(true);
+    expect(pickLast(rows, at(12), false)["a"]?.[0]?.weight).toBe(45);
+  });
+
+  it("keeps the highest qualifying history, not just the latest set", () => {
+    const rows = [row("a", "Pushdown", "old", at(10), 1, 50, 8), row("b", "Pushdowns", "last", at(11), 1, 45, 9)];
+    expect(pickPrBase(rows, { id: "b", name: "Pushdown", rep_range: "8-12" }, at(12), true)).toBe(50);
+    expect(pickPrBase(rows, { id: "b", name: "Pushdown", rep_range: "8-12" }, at(12), false)).toBe(45);
+  });
+
+  it("requires earlier logged weight and excludes ongoing and future sessions", () => {
+    const exercise = { id: "a", name: "Pushdown", rep_range: "8-12" };
+    expect(pickPrBase([], exercise, at(12), false)).toBeNull();
+    expect(pickPrBase([row("a", "Pushdown", "open", at(12), 1, 60, 9, false)], exercise, at(12, 12), false, new Date(at(12, 12)))).toBeNull();
+    expect(pickPrBase([row("a", "Pushdown", "future", at(13), 1, 60, 9)], exercise, at(12), false)).toBeNull();
+  });
   it("matches case, spacing, punctuation and common plural spellings", () => {
     const pushup = exerciseKey("PUSH-up");
     for (const name of ["Pushup", "pushups", "push ups", "Push-Up", "PUSH-UPS"]) {
