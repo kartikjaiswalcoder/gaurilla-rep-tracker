@@ -485,7 +485,7 @@ function SessionPage() {
                       strokeWidth={2.75}
                     />
                   )}
-                 {isPr(e) && <Flame role="img" aria-label="PR" className="size-4 shrink-0 self-center text-muted-foreground" strokeWidth={2.5} />}
+                 {isPr(e) && <Flame role="img" aria-label="PR" className="size-5 shrink-0 self-center text-muted-foreground" strokeWidth={2.5} />}
                 </h2>
                 <span className="shrink-0 font-mono text-xs text-muted-foreground">
                   {e.sets} × {e.rep_range || "—"}
