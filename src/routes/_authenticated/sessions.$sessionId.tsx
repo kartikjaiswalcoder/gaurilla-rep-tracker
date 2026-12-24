@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { claimAction } from "@/lib/action-lock";
 import { createFileRoute, useBlocker, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowLeft, Check, CircleCheckBig, Timer, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, Check, CircleCheckBig, Flame, Timer, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { deleteSessions, logsQuery, must, sessionQuery } from "@/lib/data";
 import { setLanding } from "@/lib/landing";
@@ -485,7 +485,7 @@ function SessionPage() {
                       strokeWidth={2.75}
                     />
                   )}
-                 {isPr(e) && <span className="shrink-0 font-mono text-sm font-black tracking-wide text-foreground">PR</span>}
+                 {isPr(e) && <Flame role="img" aria-label="PR" className="size-4 shrink-0 self-center text-muted-foreground" strokeWidth={2.5} />}
                 </h2>
                 <span className="shrink-0 font-mono text-xs text-muted-foreground">
                   {e.sets} × {e.rep_range || "—"}
