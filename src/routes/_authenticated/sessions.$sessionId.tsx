@@ -254,6 +254,55 @@ function SessionPage() {
     timers.current[k] = setTimeout(() => saveSet(exerciseId, setNumber), 600);
   }
 
+  // PR rule: a set beats the exercise's highest Last weight with at least the lowest reps of the range.
+  type Ex = (typeof session.exercises)[number];
+  const prBase = (e: Ex) => {
+    const ws = (session.last[e.id] ?? []).map((l) => l.weight).filter((w): w is number => w !== null && w > 0);
+    return ws.length ? Math.max(...ws) : null;
+  };
+  const prWeight = (e: Ex, n: number, src: Record<string, Entry>) => {
+    const base = prBase(e);
+    const cur = src[keyOf(e.id, n)] ?? EMPTY;
+    const w = toPositive(cur.weight);
+    const r = toPositive(cur.reps);
+    if (base === null || w === null || r === null) return null;
+    return w > base && r >= (parseInt(e.rep_range ?? "", 10) || 1) ? w : null;
+  };
+  const isPr = (e: Ex) => Array.from({ length: e.sets }, (_, i) => prWeight(e, i + 1, entries)).some((w) => w !== null);
+  // Weight each set was last announced at, so leaving a box again never repeats the message.
+  const announced = useRef<Record<string, number> | null>(null);
+  if (announced.current === null) {
+    announced.current = {};
+    for (const e of session.exercises)
+      for (let n = 1; n <= e.sets; n++) {
+        const w = prWeight(e, n, entries);
+        if (w !== null) announced.current[keyOf(e.id, n)] = w;
+      }
+  }
+  function checkPr(e: Ex, n: number) {
+    if (finished || !announced.current) return;
+    const k = keyOf(e.id, n);
+    const w = prWeight(e, n, entriesRef.current);
+    if (w === null) {
+      delete announced.current[k];
+      return;
+    }
+    if (announced.current[k] === w) return;
+    // Only a weight above every PR already hit in this exercise counts, in the order the user entered them.
+    let peak = prBase(e) ?? 0;
+    let another = false;
+    for (let i = 1; i <= e.sets; i++) {
+      if (i === n) continue;
+      const o = prWeight(e, i, entriesRef.current);
+      if (o !== null) {
+        another = true;
+        peak = Math.max(peak, o);
+      }
+    }
+    announced.current[k] = w;
+    if (w > peak) bannerToast(another ? "ANOTHER PR UNLOCKED!🔥" : "NEW PR UNLOCKED🔥", e.name || "Unnamed");
+  }
+
   const isFilled = (exerciseId: string, sets: number) =>
     Array.from({ length: sets }, (_, i) => entries[keyOf(exerciseId, i + 1)] ?? EMPTY).every(
       (e) => toPositive(e.weight) !== null && toPositive(e.reps) !== null,
@@ -437,6 +486,7 @@ function SessionPage() {
                       strokeWidth={2.75}
                     />
                   )}
+                  {isPr(e) && <span className="shrink-0 font-mono text-xs text-muted-foreground">PR</span>}
                 </h2>
                 <span className="shrink-0 font-mono text-xs text-muted-foreground">
                   {e.sets} × {e.rep_range || "—"}
@@ -457,7 +507,10 @@ function SessionPage() {
                     last={session.last[e.id]?.find((l) => l.set_number === n)}
                     readOnly={finished}
                     onChange={(next) => changeEntry(e.id, n, next)}
-                    onSave={() => saveSet(e.id, n)}
+                    onSave={() => {
+                      saveSet(e.id, n);
+                      checkPr(e, n);
+                    }}
                   />
                 ))}
               </div>
