@@ -267,7 +267,15 @@ function SessionPage() {
     if (base === null || w === null || r === null) return null;
     return w > base && r >= (parseInt(e.rep_range ?? "", 10) || 1) ? w : null;
   };
-  const isPr = (e: Ex) => Array.from({ length: e.sets }, (_, i) => prWeight(e, i + 1, entries)).some((w) => w !== null);
+  // Track PR sets in state so the flame only appears/disappears on leaving a box (never while typing).
+  const [prKeys, setPrKeys] = useState<Record<string, boolean>>(() => {
+    const init: Record<string, boolean> = {};
+    for (const e of session.exercises)
+      for (let n = 1; n <= e.sets; n++)
+        if (prWeight(e, n, entries) !== null) init[keyOf(e.id, n)] = true;
+    return init;
+  });
+  const isPr = (e: Ex) => Array.from({ length: e.sets }, (_, i) => Boolean(prKeys[keyOf(e.id, i + 1)])).some(Boolean);
   // Weight each set was last announced at, so leaving a box again never repeats the message.
   const announced = useRef<Record<string, number> | null>(null);
   if (announced.current === null) {
@@ -282,6 +290,14 @@ function SessionPage() {
     if (finished || !announced.current) return;
     const k = keyOf(e.id, n);
     const w = prWeight(e, n, entriesRef.current);
+    setPrKeys((prev) => {
+      const has = w !== null;
+      if (Boolean(prev[k]) === has) return prev;
+      const next = { ...prev };
+      if (has) next[k] = true;
+      else delete next[k];
+      return next;
+    });
     if (w === null) {
       delete announced.current[k];
       return;
@@ -485,7 +501,7 @@ function SessionPage() {
                       strokeWidth={2.75}
                     />
                   )}
-                 {isPr(e) && <Flame role="img" aria-label="PR" className="size-5 shrink-0 self-center text-muted-foreground" strokeWidth={2.5} />}
+                 {isPr(e) && <Flame role="img" aria-label="PR" className="size-5 shrink-0 self-center text-foreground" strokeWidth={2.5} />}
                 </h2>
                 <span className="shrink-0 font-mono text-xs text-muted-foreground">
                   {e.sets} × {e.rep_range || "—"}
