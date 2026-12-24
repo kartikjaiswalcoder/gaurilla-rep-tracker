@@ -14,6 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_settings: {
+        Row: {
+          custom_heading: string | null
+          longest_streak: number
+          reminder_missed_sent_on: string | null
+          reminder_prompt_dismissed: boolean
+          reminder_sent_on: string | null
+          reminder_time: string | null
+          reminder_timezone: string | null
+          streak_days: string[]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          custom_heading?: string | null
+          longest_streak?: number
+          reminder_missed_sent_on?: string | null
+          reminder_prompt_dismissed?: boolean
+          reminder_sent_on?: string | null
+          reminder_time?: string | null
+          reminder_timezone?: string | null
+          streak_days?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          custom_heading?: string | null
+          longest_streak?: number
+          reminder_missed_sent_on?: string | null
+          reminder_prompt_dismissed?: boolean
+          reminder_sent_on?: string | null
+          reminder_time?: string | null
+          reminder_timezone?: string | null
+          streak_days?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       exercises: {
         Row: {
           created_at: string
@@ -55,6 +95,102 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      journal_entries: {
+        Row: {
+          ai_summary: string | null
+          ai_summary_created_at: string | null
+          content: string
+          created_at: string
+          entry_date: string
+          id: string
+          mood: string | null
+          photos: string[]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ai_summary?: string | null
+          ai_summary_created_at?: string | null
+          content?: string
+          created_at?: string
+          entry_date: string
+          id?: string
+          mood?: string | null
+          photos?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          ai_summary?: string | null
+          ai_summary_created_at?: string | null
+          content?: string
+          created_at?: string
+          entry_date?: string
+          id?: string
+          mood?: string | null
+          photos?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mood_playlists: {
+        Row: {
+          exclude_defaults: boolean
+          mood: string
+          playback_mode: string
+          selected_ids: string[]
+          songs: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          exclude_defaults?: boolean
+          mood: string
+          playback_mode?: string
+          selected_ids?: string[]
+          songs?: NonNullable<Json>
+          user_id?: string
+        }
+        Update: {
+          exclude_defaults?: boolean
+          mood?: string
+          playback_mode?: string
+          selected_ids?: string[]
+          songs?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          email: string | null
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       sessions: {
         Row: {
