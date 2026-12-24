@@ -485,7 +485,11 @@ function SessionPage() {
                       strokeWidth={2.75}
                     />
                   )}
-                  {isPr(e) && <span className="shrink-0 font-display text-base leading-none tracking-[0.18em] text-muted-foreground">PR</span>}
+  {isPr(e) && (
+  <span className="inline-flex shrink-0 self-center items-center rounded-[4px] bg-foreground px-1.5 py-[2px] font-sans text-[10px] font-extrabold leading-none tracking-[0.14em] text-background">
+    PR
+  </span>
+)}
                 </h2>
                 <span className="shrink-0 font-mono text-xs text-muted-foreground">
                   {e.sets} × {e.rep_range || "—"}
