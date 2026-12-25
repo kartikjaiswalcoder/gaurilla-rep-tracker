@@ -167,7 +167,7 @@ export function ReminderPrompts() {
     if (!settings?.userId) return;
     const started = Date.now();
     const visit = bumpVisitCount(settings.userId);
-    const wait = Math.max(0, 500 - (Date.now() - started));
+    const wait = Math.max(0, 1000 - (Date.now() - started));
 
     let timer: number | undefined;
 
