@@ -3,30 +3,30 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const sendTestReminderFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { endpoint: string }) => data)
-  .handler(async ({ context, data }) => {
+  .handler(async ({ context }) => {
     const { sendPush } = await import("@/lib/push-server.server");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;
 
-    const { data: row } = await db
+    const { data: rows } = await db
       .from("push_subscriptions")
       .select("id, endpoint, p256dh, auth")
-      .eq("user_id", context.userId)
-      .eq("endpoint", data.endpoint)
-      .maybeSingle();
+      .eq("user_id", context.userId);
 
-    if (!row) return { ok: false as const, reason: "missing" as const };
+    if (!rows?.length) return { ok: false as const, sent: 0, total: 0 };
 
-    const result = await sendPush(row, {
-      title: "GAURILLA",
-      body: "Test reminder — notifications are working on this device.",
-      url: "/settings",
-      tag: "gaurilla-test",
-    });
-
-    if (result === "gone") {
-      await db.from("push_subscriptions").delete().eq("id", row.id);
+    let sent = 0;
+    for (const row of rows) {
+      const result = await sendPush(row, {
+        title: "GAURILLA",
+        body: "Test reminder — notifications are working.",
+        url: "/settings",
+        tag: "gaurilla-test",
+      });
+      if (result === "sent") sent++;
+      else if (result === "gone") {
+        await db.from("push_subscriptions").delete().eq("id", row.id);
+      }
     }
-    return { ok: result === "sent", reason: result };
+    return { ok: sent > 0, sent, total: rows.length };
   });
