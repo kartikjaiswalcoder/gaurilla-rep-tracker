@@ -133,21 +133,23 @@ export function ReminderSettingsCard() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
-          <span>{statusText[deviceState]}</span>
-          <div className="flex items-center gap-2">
-            {(deviceState === "needs-permission" || deviceState === "needs-subscribe") && (
-              <Button variant="outline" size="sm" disabled={busy} onClick={() => void onEnableDevice()}>
-                Enable on this device
-              </Button>
-            )}
-            {deviceState === "active" && (
-              <Button variant="outline" size="sm" disabled={busy} onClick={() => void onSendTest()}>
-                Send a test
-              </Button>
-            )}
+        {settings.reminderTime && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
+            <span>{statusText[deviceState]}</span>
+            <div className="flex items-center gap-2">
+              {(deviceState === "needs-permission" || deviceState === "needs-subscribe") && (
+                <Button variant="outline" size="sm" disabled={busy} onClick={() => void onEnableDevice()}>
+                  Enable on this device
+                </Button>
+              )}
+              {deviceState === "active" && (
+                <Button variant="outline" size="sm" disabled={busy} onClick={() => void onSendTest()}>
+                  Send a test
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
