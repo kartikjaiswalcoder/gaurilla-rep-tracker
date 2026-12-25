@@ -5,16 +5,16 @@ self.addEventListener("push", (event) => {
   } catch {
     // Keep defaults if payload is not JSON
   }
-  event.waitUntil(
-    self.registration.showNotification(data.title, {
-      body: data.body,
-      tag: data.tag || "gaurilla-reminder",
-      renotify: true,
-      icon: "/icon-192.png",
-      badge: "/favicon.png",
-      data: { url: data.url || "/" },
-    }),
-  );
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(self.navigator.userAgent);
+  const options = {
+    body: data.body,
+    tag: data.tag || "gaurilla-reminder",
+    renotify: true,
+    badge: "/favicon.png",
+    data: { url: data.url || "/" },
+  };
+  if (!isMobile) options.icon = "/icon-192.png";
+  event.waitUntil(self.registration.showNotification(data.title, options));
 });
 
 self.addEventListener("notificationclick", (event) => {
