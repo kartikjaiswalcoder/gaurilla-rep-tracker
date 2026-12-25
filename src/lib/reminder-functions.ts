@@ -19,7 +19,7 @@ export const sendTestReminderFn = createServerFn({ method: "POST" })
     for (const row of rows) {
       const result = await sendPush(row, {
         title: "GAURILLA",
-        body: "Test reminder — notifications are working.",
+        body: "Test reminder — notifications are working. 🦍",
         url: "/settings",
         tag: "gaurilla-test",
       });
