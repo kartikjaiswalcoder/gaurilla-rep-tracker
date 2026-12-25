@@ -1,3 +1,4 @@
+import { ReminderPrompts } from "@/components/reminders";
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -13,5 +14,10 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthedLayout() {
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <ReminderPrompts />
+    </>
+  );
 }
