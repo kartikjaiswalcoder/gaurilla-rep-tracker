@@ -90,13 +90,9 @@ export function ReminderSettingsCard() {
   async function onSendTest() {
     setBusy(true);
     try {
-      const sub = await getCurrentPushSubscription();
-      if (!sub) {
-        toast.error("Enable notifications on this device first.");
-        return;
-      }
-      const res = await sendTestReminderFn({ data: { endpoint: sub.endpoint } });
-      if (res.ok) toast.success("Test sent");
+      const res = await sendTestReminderFn();
+      if (res.ok) toast.success(`Test sent (${res.sent}/${res.total} devices)`);
+      else if (res.total === 0) toast.error("No devices have notifications enabled.");
       else toast.error("Test notification failed.");
     } catch {
       toast.error("Couldn't send test.");
