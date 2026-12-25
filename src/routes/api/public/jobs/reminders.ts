@@ -122,7 +122,7 @@ export const Route = createFileRoute("/api/public/jobs/reminders")({
               col = "reminder_open_sent_on";
               payload = {
                 title: "Workout still open",
-                body: "Tap to finish and save your sets.",
+                body: "You forgot to finish your workout?🦍",
                 url: `/sessions/${openSession.id}`,
                 tag: "gaurilla-reminder",
               };
@@ -134,7 +134,7 @@ export const Route = createFileRoute("/api/public/jobs/reminders")({
               col = "reminder_sent_on";
               payload = {
                 title: "Time to train",
-                body: "Your workout for today is waiting.",
+                body: "Your workout for today is waiting. 🦍",
                 url: "/",
                 tag: "gaurilla-reminder",
               };
@@ -142,7 +142,7 @@ export const Route = createFileRoute("/api/public/jobs/reminders")({
               col = "reminder_missed_sent_on";
               payload = {
                 title: "Still time for your workout",
-                body: "You haven't logged today's session yet.",
+                body: "You haven't logged today's session yet. 🦍",
                 url: "/",
                 tag: "gaurilla-reminder",
               };
