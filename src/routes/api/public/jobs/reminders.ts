@@ -30,6 +30,7 @@ type SessionRow = {
   started_at: string;
   finished_at: string | null;
   set_logs: Array<{ weight: number | null; reps: number | null }> | null;
+  workouts: { name: string } | null;
 };
 
 function hasLoggedSet(s: SessionRow): boolean {
@@ -72,7 +73,7 @@ export const Route = createFileRoute("/api/public/jobs/reminders")({
             .in("user_id", userIds),
           supabaseAdmin
             .from("sessions")
-            .select("id, user_id, started_at, finished_at, set_logs(weight, reps)")
+            .select("id, user_id, started_at, finished_at, workouts(name), set_logs(weight, reps)")
             .in("user_id", userIds)
             .gte("started_at", sinceCutoff),
         ]);
@@ -120,9 +121,10 @@ export const Route = createFileRoute("/api/public/jobs/reminders")({
             // 2) Unfinished non-empty workout -> skip #1 and #2; send #3 after 2 hours.
             if (nowMs - Date.parse(openSession.started_at) >= OPEN_SESSION_DELAY_MS) {
               col = "reminder_open_sent_on";
+              const name = openSession.workouts?.name;
               payload = {
                 title: "Workout still open",
-                body: "You forgot to finish your workout?🦍",
+                body: name ? `You forgot to finish your "${name}" workout?🦍` : "You forgot to finish your workout?🦍",
                 url: `/sessions/${openSession.id}`,
                 tag: "gaurilla-reminder",
               };
