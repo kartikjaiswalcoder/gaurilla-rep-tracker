@@ -124,7 +124,7 @@ export const Route = createFileRoute("/api/public/jobs/reminders")({
               const name = openSession.workouts?.name;
               payload = {
                 title: "Workout still open",
-                body: name ? `You forgot to finish your "${name}" workout?🦍` : "You forgot to finish your workout?🦍",
+                body: name ? `You forgot to finish your "${name}" workout? 🦍` : "You forgot to finish your workout?🦍",
                 url: `/sessions/${openSession.id}`,
                 tag: "gaurilla-reminder",
               };
