@@ -15,7 +15,7 @@ self.addEventListener("push", (event) => {
   };
   options.icon = isMobile
     ? "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
-    : "/icon-192.png";
+    : "/favicon.png";
   event.waitUntil(self.registration.showNotification(data.title, options));
 });
 
