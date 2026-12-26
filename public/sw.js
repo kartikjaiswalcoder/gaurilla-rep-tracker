@@ -13,7 +13,9 @@ self.addEventListener("push", (event) => {
     badge: "/favicon.png",
     data: { url: data.url || "/" },
   };
-  if (!isMobile) options.icon = "/icon-192.png";
+  options.icon = isMobile
+    ? "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+    : "/icon-192.png";
   event.waitUntil(self.registration.showNotification(data.title, options));
 });
 
