@@ -62,10 +62,10 @@ function SettingsPage() {
           <p className="truncate text-sm text-muted-foreground">{account.email}</p>
         </div>
       </div>
-      <ReminderSettingsCard />
       <Button variant="outline" disabled={busy} onClick={() => setConfirmOpen(true)} className="mt-8 h-11 w-full">
         Sign out
       </Button>
+      <ReminderSettingsCard />
 
       <ConfirmDialog
         open={confirmOpen}
