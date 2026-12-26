@@ -91,7 +91,7 @@ export function ReminderSettingsCard() {
     setBusy(true);
     try {
       const res = await sendTestReminderFn();
-      if (res.ok) toast.success(`Test sent (${res.sent}/${res.total} devices)`);
+      if (res.ok) toast.success("Test sent");
       else if (res.total === 0) toast.error("No devices have notifications enabled.");
       else toast.error("Test notification failed.");
     } catch {
