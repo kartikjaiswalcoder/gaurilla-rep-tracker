@@ -15,7 +15,7 @@ self.addEventListener("push", (event) => {
   };
   options.icon = isMobile
     ? "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
-    : "/favicon.png";
+    : "/pc-notif-icon.png";
   event.waitUntil(self.registration.showNotification(data.title, options));
 });
 
