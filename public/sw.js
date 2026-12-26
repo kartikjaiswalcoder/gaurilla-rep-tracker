@@ -1,5 +1,5 @@
 self.addEventListener("push", (event) => {
-  let data = { title: "GAURILLA", body: "Time to train.", url: "/", tag: "gaurilla-reminder" };
+  let data = { title: "GAURILLA", body: "Time to train. 🦍", url: "/", tag: "gaurilla-reminder" };
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch {
