@@ -105,6 +105,13 @@ export const Route = createFileRoute("/api/public/jobs/reminders")({
           sessionsByUser.set(s.user_id, list);
         }
 
+        const splitsByUser = new Map<string, SplitRow[]>();
+        for (const sp of (splits ?? []) as SplitRow[]) {
+          const list = splitsByUser.get(sp.user_id) ?? [];
+          list.push(sp);
+          splitsByUser.set(sp.user_id, list);
+        }
+
         let sent = 0;
 
         for (const row of settings as SettingsRow[]) {
@@ -143,6 +150,16 @@ export const Route = createFileRoute("/api/public/jobs/reminders")({
               };
             }
           } else {
+            const scheduledToday = (splitsByUser.get(row.user_id) ?? []).some(
+              (sp) =>
+                workoutIndexOn(
+                  { days: sp.training_days, loop: sp.loop, startDate: sp.start_date },
+                  (sp.workouts ?? []).length,
+                  dateKey,
+                ) !== null,
+            );
+            if (!scheduledToday) continue;
+
             // 3) Nothing logged yet -> #1 at reminder time (+0..29m), #2 from +30m to midnight.
             const since = minutes - target;
             if (since >= 0 && since < FOLLOW_UP_MINUTES) {
