@@ -6,6 +6,7 @@ import {
   localClock,
   parseReminderTime,
 } from "@/lib/reminder-schedule";
+import { workoutIndexOn } from "@/lib/schedule";
 
 type SettingsRow = {
   user_id: string;
@@ -31,6 +32,14 @@ type SessionRow = {
   finished_at: string | null;
   set_logs: Array<{ weight: number | null; reps: number | null }> | null;
   workouts: { name: string } | null;
+};
+
+type SplitRow = {
+  user_id: string;
+  training_days: number[];
+  loop: boolean;
+  start_date: string;
+  workouts: Array<{ id: string }> | null;
 };
 
 function hasLoggedSet(s: SessionRow): boolean {
@@ -66,7 +75,7 @@ export const Route = createFileRoute("/api/public/jobs/reminders")({
         const sinceCutoff = new Date(nowMs - 48 * 60 * 60 * 1000).toISOString();
         const userIds = (settings as SettingsRow[]).map((s) => s.user_id);
 
-        const [{ data: subs }, { data: sessions }] = await Promise.all([
+        const [{ data: subs }, { data: sessions }, { data: splits }] = await Promise.all([
           db
             .from("push_subscriptions")
             .select("id, user_id, endpoint, p256dh, auth, reminder_sent_on, reminder_missed_sent_on, reminder_open_sent_on")
@@ -76,8 +85,12 @@ export const Route = createFileRoute("/api/public/jobs/reminders")({
             .select("id, user_id, started_at, finished_at, workouts(name), set_logs(weight, reps)")
             .in("user_id", userIds)
             .gte("started_at", sinceCutoff),
+          supabaseAdmin
+            .from("splits")
+            .select("user_id, training_days, loop, start_date, workouts(id)")
+            .in("user_id", userIds),
         ]);
-
+        
         const subsByUser = new Map<string, SubRow[]>();
         for (const s of (subs ?? []) as SubRow[]) {
           const list = subsByUser.get(s.user_id) ?? [];
